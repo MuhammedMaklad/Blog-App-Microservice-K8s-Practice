@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>K8s Microservices Blog Demo</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      .container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #333;
+      }
+      .post-form {
+        margin-bottom: 30px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 8px;
+        margin: 5px 0;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .post {
+        border-bottom: 1px solid #eee;
+        padding: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📝 K8s Microservices Blog</h1>
+      <div class="post-form">
+        <h2>Create New Post</h2>
+        <input type="text" id="title" placeholder="Post Title" />
+        <textarea id="content" placeholder="Post Content" rows="4"></textarea>
+        <button onclick="createPost()">Publish Post</button>
+      </div>
+      <h2>Recent Posts</h2>
+      <div id="posts"></div>
+    </div>
+    <script>
+      const API_URL = "/api/v1/posts";
+
+      async function loadPosts() {
+        try {
+          const response = await fetch(API_URL);
+          const res = await response.json();
+          console.log(`posts from backend ${JSON.stringify(res.data)}`);
+          const postsDiv = document.getElementById("posts");
+          postsDiv.innerHTML = res?.data
+            .map(
+              (post) => `
+                    <div class="post">
+                        <h3>${post.title}</h3>
+                        <p>${post.content}</p>
+                        <small>${new Date(post.timestamp).toLocaleString()}</small>
+                    </div>
+                `,
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading posts:", error);
+        }
+      }
+
+      async function createPost() {
+        const title = document.getElementById("title").value;
+        const content = document.getElementById("content").value;
+        if (!title || !content) {
+          alert("Please fill in both title and content");
+          return;
+        }
+        try {
+          await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, content }),
+          });
+          document.getElementById("title").value = "";
+          document.getElementById("content").value = "";
+          loadPosts();
+        } catch (error) {
+          console.error("Error creating post:", error);
+        }
+      }
+
+      loadPosts();
+      setTimeout(loadPosts, 1000);
+    </script>
+  </body>
+</html>
